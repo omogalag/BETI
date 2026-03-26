@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BETI</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe2ea;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --soft: #eef4ff;
+      --good: #166534;
+      --warn: #92400e;
+      --shadow: 0 8px 24px rgba(0,0,0,0.06);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    .app { max-width: 1180px; margin: 0 auto; display: grid; gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    h1, h2, h3 { margin-top: 0; }
+    .subtitle, .small { color: var(--muted); }
+    .hero { text-align: center; }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .brand-emoji { font-size: 1.8rem; line-height: 1; }
+    .brand-title { font-size: 2rem; font-weight: 800; letter-spacing: 0.5px; }
+    .subtitle { font-size: 1.15rem; margin: 0; }
+    .small { font-size: 0.86rem; margin: 10px 0 0; }
+    .tabs { justify-content: center; }
+    .stats, .tabs, .practice-controls, .flash-controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .tabs button, .btn {
+      border: none; border-radius: 12px; padding: 11px 14px;
+      font-weight: 700; cursor: pointer; font-size: 0.98rem;
+    }
+    .tabs button.active, .btn.primary {
+      background: var(--primary); color: #fff;
+    }
+    .tabs button, .btn.secondary {
+      background: #dbeafe; color: #1d4ed8;
+    }
+    .tabs button:hover, .btn.primary:hover { background: var(--primary-hover); color: #fff; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    select, input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); font-size: 1rem; background: #fff;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .verb-count {
+      background: var(--soft); color: #1e3a8a; padding: 10px 12px; border-radius: 12px; font-weight: 700;
+      display: inline-block;
+    }
+    table {
+      width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.96rem;
+      overflow: hidden; border-radius: 14px;
+    }
+    th, td {
+      padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left;
+    }
+    th { background: #f8fafc; }
+    .table-wrap { overflow-x: auto; }
+    .flashcard {
+      min-height: 260px; border: 2px dashed var(--border); border-radius: 18px;
+      display: grid; place-items: center; padding: 24px; text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      cursor: pointer;
+    }
+    .flash-word { font-size: 2rem; font-weight: 700; margin-bottom: 10px; }
+    .flash-answer { font-size: 1.05rem; line-height: 1.7; }
+    .practice-card {
+      border: 1px solid var(--border); border-radius: 18px; padding: 22px; background: #fcfdff;
+    }
+    .prompt {
+      font-size: 1.75rem; font-weight: 700; margin: 8px 0 18px;
+    }
+    .answer-box {
+      border-radius: 14px; background: #0f172a; color: #e5eefc; padding: 18px; min-height: 120px;
+      white-space: pre-wrap; line-height: 1.6;
+    }
+    .hidden { display: none; }
+    .pill {
+      display: inline-block; padding: 6px 10px; border-radius: 999px; background: var(--soft);
+      color: #1e3a8a; font-weight: 700; font-size: 0.88rem;
+    }
+    .stats { margin-top: 14px; }
+    .good { color: var(--good); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+    @media (max-width: 700px) {
+      body { padding: 14px; }
+      .prompt { font-size: 1.35rem; }
+      .flash-word { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="card hero">
+      <div class="brand">
+        <span class="brand-emoji">👩🏽</span>
+        <div class="brand-title">BETI</div>
+      </div>
+      <p class="subtitle">Basic English Irregular Verbs Trainer</p>
+      <p class="small">By Omar Mogollón · 2026</p>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="active" data-panel="study">Study</button>
+        <button data-panel="flashcards">Flipping Cards</button>
+        <button data-panel="practice">Practice</button>
+      </div>
+    </section>
+
+    <section class="card panel active" id="study">
+      <h2>Study Verbs</h2>
+      <div class="grid">
+        <div>
+          <label for="groupFilter" class="small">Group</label>
+          <select id="groupFilter"></select>
+        </div>
+        <div>
+          <label for="searchBox" class="small">Search</label>
+          <input id="searchBox" type="text" placeholder="Type a verb or meaning" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              
+              <th>Base Form</th>
+              <th>Past</th>
+              <th>Past Participle</th>
+              <th>Spanish</th>
+            </tr>
+          </thead>
+          <tbody id="studyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card panel" id="flashcards">
+      <h2>Flipping Cards</h2>
+      <div class="flash-controls">
+        <select id="flashGroup"></select>
+        <button class="btn secondary" id="prevFlash">Previous</button>
+        <button class="btn primary" id="flipFlash">Flip</button>
+        <button class="btn secondary" id="nextFlash">Next</button>
+        <button class="btn secondary" id="shuffleFlash">Random</button>
+      </div>
+      <p class="small">Click the card or use the Flip button to reveal the answers.</p>
+      <div class="flashcard" id="flashcard">
+        <div>
+          <div class="flash-word" id="flashFront"></div>
+          <div class="small" id="flashHint"></div>
+          <div class="flash-answer hidden" id="flashBack"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel" id="practice">
+      <h2>Practice</h2>
+      <div class="practice-controls">
+        <select id="practiceGroup"></select>
+        <select id="practiceMode">
+          <option value="base-past">Base → Past</option>
+          <option value="base-participle">Base → Participle</option>
+          <option value="spanish-base">Spanish → Base</option>
+          <option value="mixed">Mixed</option>
+        </select>
+        <button class="btn primary" id="newPractice">New card</button>
+        <button class="btn secondary" id="revealPractice">Reveal answer</button>
+      </div>
+      <p class="small">Students can try to remember first and reveal the answer only when needed.</p>
+
+      <div class="practice-card">
+        <div class="pill" id="practiceLabel"></div>
+        <div class="prompt" id="practicePrompt"></div>
+        <div class="answer-box" id="practiceAnswer">Press “Reveal answer” when the student needs help.</div>
+
+        <div class="stats">
+          <button class="btn secondary hidden" id="knewIt">I knew it</button>
+          <button class="btn secondary hidden" id="needPractice">I need more practice</button>
+          <button class="btn secondary" id="nextPractice">Next</button>
+        </div>
+
+        <div class="stats">
+          <span class="good" id="knownCount">Known: 0</span>
+          <span class="warn" id="retryCount">Need practice: 0</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const verbs = [{"group": "Group 1 · I-A-U", "base": "Sing", "past": "Sang", "participle": "Sung", "spanish": "Cantar"}, {"group": "Group 1 · I-A-U", "base": "Swim", "past": "Swam", "participle": "Swum", "spanish": "Nadar"}, {"group": "Group 1 · I-A-U", "base": "Drink", "past": "Drank", "participle": "Drunk", "spanish": "Tomar"}, {"group": "Group 1 · I-A-U", "base": "Ring", "past": "Rang", "participle": "Rung", "spanish": "Timbrar"}, {"group": "Group 1 · I-A-U", "base": "Sink", "past": "Sank", "participle": "Sunk", "spanish": "Hundirse"}, {"group": "Group 1 · I-A-U", "base": "Begin", "past": "Began", "participle": "Begun", "spanish": "Empezar"}, {"group": "Group 2 · -OUGHT", "base": "Buy", "past": "Bought", "participle": "Bought", "spanish": "Comprar"}, {"group": "Group 2 · -OUGHT", "base": "Bring", "past": "Brought", "participle": "Brought", "spanish": "Traer"}, {"group": "Group 2 · -OUGHT", "base": "Think", "past": "Thought", "participle": "Thought", "spanish": "Pensar"}, {"group": "Group 2 · -OUGHT", "base": "Teach", "past": "Taught", "participle": "Taught", "spanish": "Enseñar"}, {"group": "Group 2 · -OUGHT", "base": "Catch", "past": "Caught", "participle": "Caught", "spanish": "Atrapar, cazar"}, {"group": "Group 2 · -OUGHT", "base": "Fight", "past": "Fought", "participle": "Fought", "spanish": "Pelear"}, {"group": "Group 2 · -OUGHT", "base": "Seek", "past": "Sought", "participle": "Sought", "spanish": "Buscar"}, {"group": "Group 3 · E + T", "base": "Sleep", "past": "Slept", "participle": "Slept", "spanish": "Dormir"}, {"group": "Group 3 · E + T", "base": "Keep", "past": "Kept", "participle": "Kept", "spanish": "Guardar"}, {"group": "Group 3 · E + T", "base": "Feel", "past": "Felt", "participle": "Felt", "spanish": "Sentir"}, {"group": "Group 3 · E + T", "base": "Kneel", "past": "Knelt", "participle": "Knelt", "spanish": "Arrodillarse"}, {"group": "Group 3 · E + T", "base": "Sweep", "past": "Swept", "participle": "Swept", "spanish": "Barrer"}, {"group": "Group 3 · E + T", "base": "Weep", "past": "Wept", "participle": "Wept", "spanish": "Llorar"}, {"group": "Group 3 · E + T", "base": "Creep", "past": "Crept", "participle": "Crept", "spanish": "Arrastrar"}, {"group": "Group 3 · E + T", "base": "Feed", "past": "Fed", "participle": "Fed", "spanish": "Alimentar"}, {"group": "Group 3 · E + T", "base": "Meet", "past": "Met", "participle": "Met", "spanish": "Conocer / encontrar gente"}, {"group": "Group 3 · E + T", "base": "Need", "past": "Needed", "participle": "Needed", "spanish": "Necesitar"}, {"group": "Group 3 · E + T", "base": "See", "past": "Saw", "participle": "Seen", "spanish": "Mirar"}, {"group": "Group 3 · E + T", "base": "Freeze", "past": "Froze", "participle": "Frozen", "spanish": "Congelar"}, {"group": "Group 4 · OW-EW-OWN", "base": "Grow", "past": "Grew", "participle": "Grown", "spanish": "Crecer"}, {"group": "Group 4 · OW-EW-OWN", "base": "Know", "past": "Knew", "participle": "Known", "spanish": "Conocer, saber"}, {"group": "Group 4 · OW-EW-OWN", "base": "Throw", "past": "Threw", "participle": "Thrown", "spanish": "Tirar, lanzar"}, {"group": "Group 4 · OW-EW-OWN", "base": "Blow", "past": "Blew", "participle": "Blown", "spanish": "Soplar"}, {"group": "Group 4 · OW-EW-OWN", "base": "Show", "past": "Showed", "participle": "Shown", "spanish": "Mostrar"}, {"group": "Group 4 · OW-EW-OWN", "base": "Draw", "past": "Drew", "participle": "Drawn", "spanish": "Dibujar"}, {"group": "Group 4 · OW-EW-OWN", "base": "Fly", "past": "Flew", "participle": "Flown", "spanish": "Volar"}, {"group": "Group 5 · No Change", "base": "Read", "past": "Read", "participle": "Read", "spanish": "Leer"}, {"group": "Group 5 · No Change", "base": "Cut", "past": "Cut", "participle": "Cut", "spanish": "Cortar"}, {"group": "Group 5 · No Change", "base": "Hit", "past": "Hit", "participle": "Hit", "spanish": "Golpear"}, {"group": "Group 5 · No Change", "base": "Hurt", "past": "Hurt", "participle": "Hurt", "spanish": "Lastimar"}, {"group": "Group 5 · No Change", "base": "Put", "past": "Put", "participle": "Put", "spanish": "Poner"}, {"group": "Group 5 · No Change", "base": "Shut", "past": "Shut", "participle": "Shut", "spanish": "Cerrar"}, {"group": "Group 5 · No Change", "base": "Wet", "past": "Wet", "participle": "Wet", "spanish": "Mojar"}, {"group": "Group 5 · No Change", "base": "Set", "past": "Set", "participle": "Set", "spanish": "Instalar"}, {"group": "Group 5 · No Change", "base": "Spread", "past": "Spread", "participle": "Spread", "spanish": "Extender, estirar"}, {"group": "Group 5 · No Change", "base": "Let", "past": "Let", "participle": "Let", "spanish": "Dejar, permitir"}, {"group": "Group 5 · No Change", "base": "Split", "past": "Split", "participle": "Split", "spanish": "Dividir, partir"}, {"group": "Group 5 · No Change", "base": "Spit", "past": "Spit", "participle": "Spit", "spanish": "Escupir"}, {"group": "Group 5 · No Change", "base": "Quit", "past": "Quit", "participle": "Quit", "spanish": "Renunciar"}, {"group": "Group 5 · No Change", "base": "Wed", "past": "Wed", "participle": "Wed", "spanish": "Comprometerse"}, {"group": "Group 6 · Participle -EN", "base": "Speak", "past": "Spoke", "participle": "Spoken", "spanish": "Hablar"}, {"group": "Group 6 · Participle -EN", "base": "Steal", "past": "Stole", "participle": "Stolen", "spanish": "Robar"}, {"group": "Group 6 · Participle -EN", "base": "Break", "past": "Broke", "participle": "Broken", "spanish": "Romper"}, {"group": "Group 6 · Participle -EN", "base": "Eat", "past": "Ate", "participle": "Eaten", "spanish": "Comer"}, {"group": "Group 6 · Participle -EN", "base": "Give", "past": "Gave", "participle": "Given", "spanish": "Dar"}, {"group": "Group 6 · Participle -EN", "base": "Forgive", "past": "Forgave", "participle": "Forgiven", "spanish": "Perdonar"}, {"group": "Group 6 · Participle -EN", "base": "Forbid", "past": "Forbade", "participle": "Forbidden", "spanish": "Prohibir"}, {"group": "Group 6 · Participle -EN", "base": "Drive", "past": "Drove", "participle": "Driven", "spanish": "Conducir"}, {"group": "Group 6 · Participle -EN", "base": "Write", "past": "Wrote", "participle": "Written", "spanish": "Escribir"}, {"group": "Group 6 · Participle -EN", "base": "Ride", "past": "Rode", "participle": "Ridden", "spanish": "Montar"}, {"group": "Group 6 · Participle -EN", "base": "Rise", "past": "Rose", "participle": "Risen", "spanish": "Levantar"}, {"group": "Group 6 · Participle -EN", "base": "Choose", "past": "Chose", "participle": "Chosen", "spanish": "Escoger"}, {"group": "Group 6 · Participle -EN", "base": "Take", "past": "Took", "participle": "Taken", "spanish": "Coger"}, {"group": "Group 6 · Participle -EN", "base": "Fall", "past": "Fell", "participle": "Fallen", "spanish": "Caer"}, {"group": "Group 6 · Participle -EN", "base": "Get", "past": "Got", "participle": "Gotten", "spanish": "Obtener"}, {"group": "Group 6 · Participle -EN", "base": "Forget", "past": "Forgot", "participle": "Forgotten", "spanish": "Olvidar"}, {"group": "Group 6 · Participle -EN", "base": "Shake", "past": "Shook", "participle": "Shaken", "spanish": "Sacudir"}, {"group": "Group 6 · Participle -EN", "base": "Wake", "past": "Woke", "participle": "Woken", "spanish": ""}, {"group": "Group 6 · Participle -EN", "base": "Wear", "past": "Wore", "participle": "Worn", "spanish": ""}, {"group": "Group 7 · Past = Participle", "base": "Bite", "past": "Bit", "participle": "Bitten", "spanish": "Morder"}, {"group": "Group 7 · Past = Participle", "base": "Come", "past": "Came", "participle": "Come", "spanish": "Venir"}, {"group": "Group 7 · Past = Participle", "base": "Find", "past": "Found", "participle": "Found", "spanish": "Encontrar"}, {"group": "Group 7 · Past = Participle", "base": "Hang", "past": "Hung", "participle": "Hung", "spanish": "Colgar"}, {"group": "Group 7 · Past = Participle", "base": "Hear", "past": "Heard", "participle": "Heard", "spanish": "Oír"}, {"group": "Group 7 · Past = Participle", "base": "Hide", "past": "Hid", "participle": "Hidden", "spanish": "Esconder"}, {"group": "Group 7 · Past = Participle", "base": "Hold", "past": "Held", "participle": "Held", "spanish": "Tener / guardar"}, {"group": "Group 7 · Past = Participle", "base": "Lay", "past": "Laid", "participle": "Laid", "spanish": "Acostar"}, {"group": "Group 7 · Past = Participle", "base": "Leave", "past": "Left", "participle": "Left", "spanish": "Dejar / irse"}, {"group": "Group 7 · Past = Participle", "base": "Lend", "past": "Lent", "participle": "Lent", "spanish": "Prestar"}, {"group": "Group 7 · Past = Participle", "base": "Light", "past": "Lit", "participle": "Lit", "spanish": "Iluminar"}, {"group": "Group 7 · Past = Participle", "base": "Make", "past": "Made", "participle": "Made", "spanish": "Hacer"}, {"group": "Group 7 · Past = Participle", "base": "Pay", "past": "Paid", "participle": "Paid", "spanish": "Pagar"}, {"group": "Group 7 · Past = Participle", "base": "Run", "past": "Ran", "participle": "Run", "spanish": "Correr"}, {"group": "Group 7 · Past = Participle", "base": "Say", "past": "Said", "participle": "Said", "spanish": "Decir"}, {"group": "Group 7 · Past = Participle", "base": "Sell", "past": "Sold", "participle": "Sold", "spanish": "Vender"}, {"group": "Group 7 · Past = Participle", "base": "Send", "past": "Sent", "participle": "Sent", "spanish": "Enviar"}, {"group": "Group 7 · Past = Participle", "base": "Shine", "past": "Shone", "participle": "Shone", "spanish": "Brillar"}, {"group": "Group 7 · Past = Participle", "base": "Shoot", "past": "Shot", "participle": "Shot", "spanish": "Tirar, disparar"}, {"group": "Group 7 · Past = Participle", "base": "Spend", "past": "Spent", "participle": "Spent", "spanish": "Gastar"}, {"group": "Group 7 · Past = Participle", "base": "Stand", "past": "Stood", "participle": "Stood", "spanish": "Estar de pie"}, {"group": "Group 7 · Past = Participle", "base": "Swing", "past": "Swung", "participle": "Swung", "spanish": "Columpiar / mecer"}, {"group": "Group 7 · Past = Participle", "base": "Tell", "past": "Told", "participle": "Told", "spanish": "Contar"}, {"group": "Group 7 · Past = Participle", "base": "Understand", "past": "Understood", "participle": "Understood", "spanish": "Entender"}, {"group": "Group 7 · Past = Participle", "base": "Build", "past": "Built", "participle": "Built", "spanish": ""}, {"group": "Group 8 · Auxiliaries", "base": "Be", "past": "Was / Were", "participle": "Been", "spanish": "Ser / Estar"}, {"group": "Group 8 · Auxiliaries", "base": "Do", "past": "Did", "participle": "Done", "spanish": "Hacer"}, {"group": "Group 8 · Auxiliaries", "base": "Go", "past": "Went", "participle": "Gone", "spanish": "Ir"}, {"group": "Group 8 · Auxiliaries", "base": "Have", "past": "Had", "participle": "Had", "spanish": "Tener / Haber"}];
+    
+    // Fix missing Spanish meanings
+    verbs.forEach(v => {
+      if (v.base === "Wake") v.spanish = "Despertar";
+      if (v.base === "Wear") v.spanish = "Usar / llevar puesto";
+      if (v.base === "Build") v.spanish = "Construir";
+    });
+
+    const groups = ["All groups", ...new Set(verbs.map(v => v.group))];
+
+    const verbCount = document.getElementById("verbCount");
+    const groupFilter = document.getElementById("groupFilter");
+    const searchBox = document.getElementById("searchBox");
+    const studyBody = document.getElementById("studyBody");
+
+    const flashGroup = document.getElementById("flashGroup");
+    const flashcard = document.getElementById("flashcard");
+    const flashFront = document.getElementById("flashFront");
+    const flashHint = document.getElementById("flashHint");
+    const flashBack = document.getElementById("flashBack");
+
+    const practiceGroup = document.getElementById("practiceGroup");
+    const practiceMode = document.getElementById("practiceMode");
+    const practiceLabel = document.getElementById("practiceLabel");
+    const practicePrompt = document.getElementById("practicePrompt");
+    const practiceAnswer = document.getElementById("practiceAnswer");
+    const knewIt = document.getElementById("knewIt");
+    const needPractice = document.getElementById("needPractice");
+    const knownCount = document.getElementById("knownCount");
+    const retryCount = document.getElementById("retryCount");
+
+    let flashPool = [...verbs];
+    let flashIndex = 0;
+    let flashShowingBack = false;
+
+    let currentPractice = null;
+    let known = 0;
+    let retry = 0;
+
+    if (verbCount) verbCount.textContent = `Unique verbs in trainer: ${verbs.length}`;
+
+    function fillSelect(selectEl) {
+      groups.forEach(group => {
+        const opt = document.createElement("option");
+        opt.value = group;
+        opt.textContent = group;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    fillSelect(groupFilter);
+    fillSelect(flashGroup);
+    fillSelect(practiceGroup);
+
+    function getFilteredVerbs(groupValue, query="") {
+      return verbs.filter(v => {
+        const groupMatch = groupValue === "All groups" || v.group === groupValue;
+        const q = query.trim().toLowerCase();
+        const searchMatch = !q || [v.base, v.past, v.participle, v.spanish, v.group].join(" ").toLowerCase().includes(q);
+        return groupMatch && searchMatch;
+      });
+    }
+
+    function renderStudy() {
+      const rows = getFilteredVerbs(groupFilter.value, searchBox.value);
+      studyBody.innerHTML = rows.map(v => `
+        <tr>
+          
+          <td><strong>${v.base}</strong></td>
+          <td>${v.past}</td>
+          <td>${v.participle}</td>
+          <td>${v.spanish || "—"}</td>
+        </tr>
+      `).join("");
+    }
+
+    groupFilter.addEventListener("change", renderStudy);
+    searchBox.addEventListener("input", renderStudy);
+    renderStudy();
+
+    function refreshFlashPool() {
+      flashPool = getFilteredVerbs(flashGroup.value);
+      if (!flashPool.length) flashPool = [...verbs];
+      flashIndex = 0;
+      flashShowingBack = false;
+      renderFlash();
+    }
+
+    function renderFlash() {
+      const v = flashPool[flashIndex];
+      if (!v) return;
+      flashFront.textContent = v.base.toUpperCase();
+      flashHint.textContent = "";
+      flashBack.innerHTML = `
+        <div><strong>Past:</strong> ${v.past}</div>
+        <div><strong>Participle:</strong> ${v.participle}</div>
+        <div><strong>Spanish:</strong> ${v.spanish || "—"}</div>
+      `;
+      flashBack.classList.toggle("hidden", !flashShowingBack);
+    }
+
+    function toggleFlash() {
+      flashShowingBack = !flashShowingBack;
+      renderFlash();
+    }
+
+    flashGroup.addEventListener("change", refreshFlashPool);
+    document.getElementById("flipFlash").addEventListener("click", toggleFlash);
+    document.getElementById("nextFlash").addEventListener("click", () => {
+      flashIndex = (flashIndex + 1) % flashPool.length;
+      flashShowingBack = false;
+      renderFlash();
+    });
+    document.getElementById("prevFlash").addEventListener("click", () => {
+      flashIndex = (flashIndex - 1 + flashPool.length) % flashPool.length;
+      flashShowingBack = false;
+      renderFlash();
+    });
+    document.getElementById("shuffleFlash").addEventListener("click", () => {
+      flashIndex = Math.floor(Math.random() * flashPool.length);
+      flashShowingBack = false;
+      renderFlash();
+    });
+    flashcard.addEventListener("click", toggleFlash);
+    refreshFlashPool();
+
+    function pickPracticeVerb() {
+      const pool = getFilteredVerbs(practiceGroup.value);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function buildPracticeItem() {
+      const v = pickPracticeVerb();
+      let mode = practiceMode.value;
+      if (mode === "mixed") {
+        const modes = ["base-past", "base-participle", "spanish-base"];
+        mode = modes[Math.floor(Math.random() * modes.length)];
+      }
+
+      if (mode === "base-past") {
+        return {
+          label: "Base → Past",
+          prompt: v.base,
+          answer: `Past: ${v.past}
+Participle: ${v.participle}
+Spanish: ${v.spanish || "—"}`
+        };
+      }
+      if (mode === "base-participle") {
+        return {
+          label: "Base → Participle",
+          prompt: v.base,
+          answer: `Participle: ${v.participle}
+Past: ${v.past}
+Spanish: ${v.spanish || "—"}`
+        };
+      }
+      return {
+        label: "Spanish → Base",
+        prompt: v.spanish || "(No Spanish provided in the list)",
+        answer: `Base: ${v.base}
+Past: ${v.past}
+Participle: ${v.participle}`
+      };
+    }
+
+    function newPracticeCard() {
+      currentPractice = buildPracticeItem();
+      practiceLabel.textContent = currentPractice.label;
+      practicePrompt.textContent = currentPractice.prompt;
+      practiceAnswer.textContent = "Press “Reveal answer” when the student needs help.";
+      knewIt.classList.add("hidden");
+      needPractice.classList.add("hidden");
+    }
+
+    document.getElementById("newPractice").addEventListener("click", newPracticeCard);
+    document.getElementById("nextPractice").addEventListener("click", newPracticeCard);
+    document.getElementById("revealPractice").addEventListener("click", () => {
+      if (!currentPractice) newPracticeCard();
+      practiceAnswer.textContent = currentPractice.answer;
+      knewIt.classList.remove("hidden");
+      needPractice.classList.remove("hidden");
+    });
+    knewIt.addEventListener("click", () => {
+      known += 1;
+      knownCount.textContent = `Known: ${known}`;
+      newPracticeCard();
+    });
+    needPractice.addEventListener("click", () => {
+      retry += 1;
+      retryCount.textContent = `Need practice: ${retry}`;
+      newPracticeCard();
+    });
+    practiceGroup.addEventListener("change", newPracticeCard);
+    practiceMode.addEventListener("change", newPracticeCard);
+    newPracticeCard();
+
+    document.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.panel).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
