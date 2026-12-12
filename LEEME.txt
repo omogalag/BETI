@@ -1,0 +1,40 @@
+BETI 2.0 — Basic English Irregular Verbs Trainer
+Autor original: Omar Mogollón · 2026
+
+INSTALACIÓN EN GITHUB PAGES
+1. Respalda el index.html y cualquier service worker anterior de tu repositorio.
+2. Sube index.html y sw.js juntos a la carpeta donde se publica BETI.
+3. Conserva la URL existente. No necesitas cambiar el nombre del repositorio.
+4. Abre la página publicada y recárgala. Prueba los cuatro módulos.
+5. Para probar offline, visita primero la URL con conexión, espera a que cargue,
+   recarga una vez, desactiva la conexión y vuelve a cargar.
+
+index.html también puede abrirse directamente para usar la interfaz, pero el
+service worker requiere un origen HTTPS o localhost. El audio usa Web Speech
+API y depende del navegador, las voces instaladas y la conexión. No se incluye
+ningún archivo de voz. La IPA es una guía amplia de inglés americano, incluso
+si se selecciona una voz británica. En read se usan homófonos de síntesis para
+separar las pronunciaciones. Listen and repeat no califica la voz del estudiante.
+
+CONTENIDO
+93 verbos irregulares, 9 grupos. Se retiró Need (regular). Se corrigieron las
+clasificaciones y varias traducciones. Se admiten variantes comunes en la
+validación escrita, aunque se muestra una forma principal por verbo. Los grupos
+son ayudas de aprendizaje, no una taxonomía lingüística exhaustiva.
+Study: biblioteca, búsqueda, audio individual y secuencial, IPA opcional.
+Cards: volteo, navegación, barajado y progreso de dominio local.
+Practice: pasado, participio, ambos, traducción y mezcla; puntuación por forma.
+Listening: escritura, identificación, secuencia y repetición. Se excluyen las
+formas no distinguibles en Identify the form.
+Sesiones sin repetir verbos, máximo según disponibilidad del grupo. Repaso de
+preguntas con errores. Tema, voz, velocidad, IPA y dominio de tarjetas se guardan
+localmente. Las sesiones de ejercicios son temporales; no hay cuentas ni base de datos.
+
+VALIDACIÓN
+Sintaxis JavaScript y pruebas de interfaz ejecutadas en Chromium con contenido
+inyectado y almacenamiento simulado. Se comprobaron búsqueda, grupos, tarjetas,
+barajado, puntuación, repaso, modos de escucha, variantes, ajustes y anchos de
+320, 360, 768 y 1280 px. No se detectaron errores JS en esas pruebas.
+Pendiente en la URL publicada: sonido real de las voces, pantalla completa,
+persistencia real tras recarga, service worker y funcionamiento sin conexión.
+El entorno bloqueó la navegación al servidor local; no se certifican esas pruebas.
